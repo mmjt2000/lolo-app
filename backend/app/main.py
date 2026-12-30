@@ -9,7 +9,7 @@ app = FastAPI(title="LOLO API", version="0.6.0")
 
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=["https://extensions-value-ball-reads.trycloudflare.com", "http://localhost:5173", "http://localhost:8000"],
+    allow_origins=["https://extensions-value-ball-reads.trycloudflare.com", "http://localhost:5173", "http://localhost:8000", "https://lolo-frontend.onrender.com"],
     allow_credentials=True,
     allow_methods=["*"],
     allow_headers=["*"],

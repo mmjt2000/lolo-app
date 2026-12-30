@@ -2,7 +2,7 @@
 import L from 'leaflet';
 import 'leaflet/dist/leaflet.css';
 
-const API = 'import.meta.env.VITE_API_URL || 'http://localhost:8000'';
+const API = import.meta.env.VITE_API_URL || 'http://localhost:8000';
 const QUERETARO_POS = { lat: 20.5887, lng: -100.3899 };
 
 const pin = (color: string, z: number) => L.divIcon({
@@ -21,13 +21,13 @@ async function enablePushNotificationsChauffeur(driverId: string | null) {
   const reg = await navigator.serviceWorker.register('/sw.js');
   const permission = await Notification.requestPermission();
   if (permission !== 'granted') { alert('Permission refusee'); return; }
-  const vapidRes = await fetch('import.meta.env.VITE_API_URL || 'http://localhost:8000'/api/push/vapid-key');
+  const vapidRes = await fetch(`${import.meta.env.VITE_API_URL || 'http://localhost:8000'}/api/push/vapid-key`);
   const { publicKey } = await vapidRes.json();
   const sub = await reg.pushManager.subscribe({
     userVisibleOnly: true,
     applicationServerKey: publicKey
   });
-  await fetch('import.meta.env.VITE_API_URL || 'http://localhost:8000'/api/push/subscribe', {
+  await fetch(`${import.meta.env.VITE_API_URL || 'http://localhost:8000'}/api/push/subscribe`, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({ user_id: driverId, subscription: sub })

@@ -1,5 +1,5 @@
 ﻿import { useEffect, useRef, useState } from 'react';
-import L from 'leaflet';
+import L from 'leaflet';import NotificationsScreen from './NotificationsScreen';
 import 'leaflet/dist/leaflet.css';
 
 type LatLng = { lat: number; lng: number };
@@ -7,7 +7,7 @@ type Quote = { distance_km: number; duration_min: number; express_fare: number; 
 type Driver = { id: string; full_name: string; vehicle_model: string; vehicle_plate: string; vehicle_color: string; rating: number; phone: string; is_verified: boolean };
 type RideState = { ride_id: string; status: string; driver_rating: number | null; driver_rating_comment: string | null; driver: Driver | null };
 
-const API = 'import.meta.env.VITE_API_URL || 'http://localhost:8000'';
+const API = import.meta.env.VITE_API_URL || 'http://localhost:8000';
 const PASSENGER_ID = 'dd7dfe72-6c7e-494c-9a21-bafa069b1cf0';
 
 const pin = (color: string) => L.divIcon({
@@ -24,13 +24,13 @@ async function enablePushNotifications() {
   const reg = await navigator.serviceWorker.register('/sw.js');
   const permission = await Notification.requestPermission();
   if (permission !== 'granted') { alert('Permission refusee'); return; }
-  const vapidRes = await fetch('import.meta.env.VITE_API_URL || 'http://localhost:8000'/api/push/vapid-key');
+  const vapidRes = await fetch(`${import.meta.env.VITE_API_URL || 'http://localhost:8000'}/api/push/vapid-key`);
   const { publicKey } = await vapidRes.json();
   const sub = await reg.pushManager.subscribe({
     userVisibleOnly: true,
     applicationServerKey: publicKey
   });
-  await fetch('import.meta.env.VITE_API_URL || 'http://localhost:8000'/api/push/subscribe', {
+  await fetch(`${import.meta.env.VITE_API_URL || 'http://localhost:8000'}/api/push/subscribe`, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({ user_id: 'dd7dfe72-6c7e-494c-9a21-bafa069b1cf0', subscription: sub })
@@ -261,13 +261,13 @@ export default function App() {
           LOLO <span className="text-[#84CC16] text-sm font-normal ml-2">Movimiento con propósito</span>
         </div>
         <button
-          onClick={() => (window as any).enablePushNotifications()}
+          onClick={() => document.getElementById('notifbox')?.classList.toggle('hidden')}
           className="bg-[#84CC16] text-[#0B3D1E] text-xs font-bold px-3 py-1 rounded-lg"
         >
           🔔 Notificaciones
         </button>
       </header>
-      <div ref={mapEl} className="flex-1" />
+      <div id="notifbox" className="hidden fixed inset-0 z-[2000] bg-white overflow-auto"><NotificationsScreen/></div><div ref={mapEl} className="flex-1" />
       <div className="bg-white p-4 shadow-2xl rounded-t-2xl space-y-2 z-[1000] max-h-[55vh] overflow-y-auto">
         <div className="flex items-center gap-2 text-sm">
           <span className="w-3 h-3 rounded-full bg-[#84CC16] border-2 border-[#0B3D1E]" />

@@ -1,6 +1,6 @@
 import { useState, useEffect } from 'react';
 
-const API = 'import.meta.env.VITE_API_URL || 'http://localhost:8000'';
+const API = import.meta.env.VITE_API_URL || 'http://localhost:8000';
 const CLIENT_ID = 'dd7dfe72-6c7e-494c-9a21-bafa069b1cf0';
 
 type Quote = { estimated_price: number; currency: string };

@@ -1,4 +1,4 @@
-ï»¿import { useEffect, useState } from 'react';
+import { useEffect, useState } from 'react';
 
 const USER_ID = 'dd7dfe72-6c7e-494c-9a21-bafa069b1cf0';
 
@@ -16,7 +16,7 @@ export default function HistoryScreen() {
   const [err, setErr] = useState('');
 
   useEffect(() => {
-    fetch(`http://localhost:8000/api/history/history/${USER_ID}?limit=20`)
+    fetch(`${import.meta.env.VITE_API_URL}/api/history/history/${USER_ID}?limit=20`)
       .then((r) => r.json())
       .then((d) => setRides(d.rides || []))
       .catch(() => setErr('Backend no responde'));
@@ -41,7 +41,7 @@ export default function HistoryScreen() {
               <div className="flex items-end justify-between">
                 <div>
                   <div className="text-2xl font-extrabold text-lolo-green">${r.fare.toFixed(2)} MXN</div>
-                  <div className="text-xs text-gray-500">{r.distance_km} km Â· ~{r.duration_min} min Â· {r.payment_method}</div>
+                  <div className="text-xs text-gray-500">{r.distance_km} km · ~{r.duration_min} min · {r.payment_method}</div>
                 </div>
                 <div className="text-xs text-gray-400 font-mono">{r.ride_id.slice(0, 8)}...</div>
               </div>

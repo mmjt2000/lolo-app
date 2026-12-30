@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 
-const API = 'import.meta.env.VITE_API_URL || 'http://localhost:8000'';
+const API = import.meta.env.VITE_API_URL || 'http://localhost:8000';
 const SENDER_ID = 'dd7dfe72-6c7e-494c-9a21-bafa069b1cf0';
 
 export default function Envios() {

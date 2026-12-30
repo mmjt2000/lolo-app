@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 
-const API = 'import.meta.env.VITE_API_URL || 'http://localhost:8000'';
+const API = import.meta.env.VITE_API_URL || 'http://localhost:8000';
 const PROVIDER_ID = '222b122b-13c2-49d6-b14a-fb9fbe23c432';
 
 type Booking = {

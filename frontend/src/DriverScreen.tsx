@@ -1,4 +1,4 @@
-﻿import { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import L from 'leaflet';
 import 'leaflet/dist/leaflet.css';
 
@@ -24,14 +24,14 @@ export default function DriverScreen() {
   useEffect(() => {
     if (!mapEl.current) return;
     const m = L.map(mapEl.current).setView([20.5620, -100.4050], 14);
-    L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', { attribution: '© OpenStreetMap' }).addTo(m);
+    L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', { attribution: '� OpenStreetMap' }).addTo(m);
     map.current = m;
     return () => { m.remove(); };
   }, []);
 
   const connect = () => {
     setErr('');
-    ws.current = new WebSocket(`ws://localhost:8000/ws/${RIDE_ID}?role=driver`);
+    ws.current = new WebSocket(`${import.meta.env.VITE_WS_URL}/ws/${RIDE_ID}?role=driver`);
     ws.current.onopen = () => setStatus('connected');
     ws.current.onclose = () => setStatus('disconnected');
     if (navigator.geolocation) {
@@ -57,7 +57,7 @@ export default function DriverScreen() {
 
   const action = async (newStatus: string) => {
     try {
-      const r = await fetch(`http://localhost:8000/api/rides/${RIDE_ID}/status`, {
+      const r = await fetch(`${import.meta.env.VITE_API_URL}/api/rides/${RIDE_ID}/status`, {
         method: 'PATCH',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ driver_id: DRIVER_ID, status: newStatus }),

@@ -1,6 +1,6 @@
 ﻿import { useEffect, useState } from 'react';
 
-const API = 'import.meta.env.VITE_API_URL || 'http://localhost:8000'';
+const API = import.meta.env.VITE_API_URL || 'http://localhost:8000';
 
 type DriverStat = {
   driver_id: string; email: string; phone: string; full_name: string; status: string;

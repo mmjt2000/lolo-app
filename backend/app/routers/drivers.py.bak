@@ -1,0 +1,72 @@
+﻿from fastapi import APIRouter, Depends, HTTPException, status
+from pydantic import BaseModel
+from sqlalchemy.orm import Session
+from sqlalchemy import text, func
+from ..database import get_db
+from .auth import create_access_token, pwd_context
+
+SECRET_KEY = "lolo_secret_key_2024"
+ALGORITHM = "HS256"
+
+router = APIRouter()
+
+class DriverLogin(BaseModel):
+    email: str
+    password: str
+
+class DriverLocation(BaseModel):
+    ride_id: str
+    lat: float
+    lng: float
+
+@router.post("/login")
+def login(body: DriverLogin, db: Session = Depends(get_db)):
+    driver = db.execute(
+        text("""
+            SELECT id, email, password_hash
+            FROM drivers
+            WHERE email = :email
+        """),
+        {"email": body.email}
+    ).first()
+
+    if not driver or not pwd_context.verify(
+        body.password, driver.password_hash
+    ):
+        raise HTTPException(
+            status_code=401,
+            detail="Credenciales invalidas"
+        )
+
+    token = create_access_token({
+        "sub": str(driver.id),
+        "role": "driver"
+    })
+
+    return {
+        "driver_id": str(driver.id),
+        "token": token,
+        "message": "Inicio de sesion exitoso"
+    }
+
+@router.get("/stats")
+def get_stats(driver_id: str, db: Session = Depends(get_db)):
+    stats = db.execute(text("""
+        SELECT 
+            COUNT(*) as total_rides,
+            AVG(driver_rating) as avg_rating,
+            SUM(estimated_fare) * 0.85 as total_earnings
+        FROM rides 
+        WHERE status = 'pagado' AND driver_id = :did
+    """), {"did": driver_id}).first()
+    return {
+        "total_rides": stats.total_rides or 0,
+        "avg_rating": round(float(stats.avg_rating or 0), 1),
+        "total_earnings": round(float(stats.total_earnings or 0), 2)
+    }
+
+@router.post("/location")
+async def update_location(body: DriverLocation, db: Session = Depends(get_db)):
+    from ..websocket_manager import manager
+    await manager.broadcast_location(body.ride_id, {"type": "location", "lat": body.lat, "lng": body.lng}, "driver")
+    return {"status": "ok"}

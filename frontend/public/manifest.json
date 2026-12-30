@@ -1,0 +1,16 @@
+﻿{
+  "name": "LOLO - Tu viaje, más fácil",
+  "short_name": "LOLO",
+  "description": "App de transport mexicaine",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#0B3D1E",
+  "theme_color": "#0B3D1E",
+  "icons": [
+    {
+      "src": "/lolo-icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml"
+    }
+  ]
+}

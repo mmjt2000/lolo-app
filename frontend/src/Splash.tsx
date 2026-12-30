@@ -1,4 +1,4 @@
-﻿import { useState } from 'react';
+﻿import { } from 'react';
 
 export default function Splash({ onEnter }: { onEnter: () => void }) {
   return (

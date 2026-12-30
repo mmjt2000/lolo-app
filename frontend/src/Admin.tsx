@@ -390,7 +390,7 @@ export default function Admin() {
           </div>
         )}
 
-        {tab === 'limpieza' && (
+        {(tab as string) === 'limpieza' && (
           <div className="space-y-4">
             <div className="bg-white rounded-2xl shadow overflow-hidden">
               <div className="p-4 bg-green-50 border-b flex justify-between items-center">
@@ -441,7 +441,7 @@ export default function Admin() {
           </div>
         )}
 
-        {tab === 'sos' && (
+        {(tab as string) === 'sos' && (
           <div className="space-y-3">
             {sosAlerts.length === 0 && (
               <div className="bg-white rounded-2xl shadow p-6 text-center text-gray-500">✅ Aucune alerte SOS</div>
@@ -474,7 +474,7 @@ export default function Admin() {
           </div>
         )}
 
-        {tab === 'shipments' && (
+        {(tab as string) === 'shipments' && (
           <div className="bg-white rounded-2xl shadow overflow-hidden">
             <div className="p-4 bg-blue-50 border-b">
               <div className="text-sm font-bold text-blue-800">📦 Envíos ({shipments.length})</div>

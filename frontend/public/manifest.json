@@ -1,16 +1,14 @@
 ﻿{
-  "name": "LOLO - Tu viaje, más fácil",
+  "name": "LOLO - Movilidad y Servicios",
   "short_name": "LOLO",
-  "description": "App de transport mexicaine",
+  "description": "VTC, Limpieza y Envíos en Querétaro",
   "start_url": "/",
   "display": "standalone",
   "background_color": "#0B3D1E",
   "theme_color": "#0B3D1E",
+  "orientation": "portrait",
   "icons": [
-    {
-      "src": "/lolo-icon.svg",
-      "sizes": "any",
-      "type": "image/svg+xml"
-    }
+    { "src": "/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" }
   ]
 }

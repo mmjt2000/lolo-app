@@ -1,5 +1,7 @@
 ﻿import { useEffect, useRef, useState } from 'react';
-import L from 'leaflet';import NotificationsScreen from './NotificationsScreen';
+import L from 'leaflet';
+import { GeocoderAutocomplete } from '@geoapify/geocoder-autocomplete';
+import '@geoapify/geocoder-autocomplete/styles/minimal.css';import NotificationsScreen from './NotificationsScreen';
 import 'leaflet/dist/leaflet.css';
 
 type LatLng = { lat: number; lng: number };
@@ -41,6 +43,7 @@ async function enablePushNotifications() {
 
 export default function App() {
   const mapEl = useRef<HTMLDivElement>(null);
+  const geocoderEl = useRef<HTMLDivElement>(null);
   const map = useRef<L.Map | null>(null);
   const originMarker = useRef<L.Marker | null>(null);
   const destMarker = useRef<L.Marker | null>(null);
@@ -72,6 +75,59 @@ export default function App() {
     L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', { attribution: '© OpenStreetMap' }).addTo(m);
     map.current = m;
     return () => { m.remove(); };
+  }, []);
+
+  // GPS automatique a l'ouverture (seulement si dans la zone de Queretaro)
+  useEffect(() => {
+    if (!navigator.geolocation) return;
+    const QRO_CENTER = { lat: 20.5887, lng: -100.3899 };
+    const QRO_RADIUS_KM = 50;
+
+    const distanceKm = (lat1: number, lng1: number, lat2: number, lng2: number) => {
+      const R = 6371;
+      const dLat = (lat2 - lat1) * Math.PI / 180;
+      const dLng = (lng2 - lng1) * Math.PI / 180;
+      const a = Math.sin(dLat/2)**2 + Math.cos(lat1*Math.PI/180) * Math.cos(lat2*Math.PI/180) * Math.sin(dLng/2)**2;
+      return R * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1-a));
+    };
+
+    navigator.geolocation.getCurrentPosition(
+      (pos) => {
+        const { latitude, longitude } = pos.coords;
+        const dist = distanceKm(latitude, longitude, QRO_CENTER.lat, QRO_CENTER.lng);
+        if (dist <= QRO_RADIUS_KM) {
+          // L'utilisateur est dans la zone de Queretaro
+          if (map.current) map.current.setView([latitude, longitude], 15);
+          setOrigin({ lat: latitude, lng: longitude });
+        } else {
+          // L'utilisateur est hors zone (ex: Quebec) -> centrer sur Queretaro
+          if (map.current) map.current.setView([QRO_CENTER.lat, QRO_CENTER.lng], 12);
+        }
+      },
+      (err) => console.log('GPS refuse:', err.message),
+      { enableHighAccuracy: true, timeout: 10000 }
+    );
+  }, []);
+
+  // Geoapify autocomplete
+  useEffect(() => {
+    if (!geocoderEl.current) return;
+    // Nettoyer le conteneur (StrictMode double-render)
+    geocoderEl.current.innerHTML = '';
+    const autocomplete = new GeocoderAutocomplete(
+      geocoderEl.current,
+      '509a4c008cd0461da8fb536afa7dd873',
+      { placeholder: '¿A dónde vas?', lang: 'es', limit: 5 }
+    );
+    autocomplete.on('select', (feature: any) => {
+      if (feature && feature.properties) {
+        setDest({ lat: feature.properties.lat, lng: feature.properties.lon });
+      }
+    });
+    return () => {
+      // Cleanup au demontage
+      if (geocoderEl.current) geocoderEl.current.innerHTML = '';
+    };
   }, []);
 
   const resetMap = () => {
@@ -256,7 +312,9 @@ export default function App() {
 
   return (
     <div className="h-screen flex flex-col">
-            <header className="bg-[#0B3D1E] text-white px-4 py-3 flex justify-between items-center z-[1000]">
+            <div className="relative">
+        <div ref={geocoderEl} style={{ position: 'absolute', top: 60, left: 8, right: 8, zIndex: 1000, background: 'white', borderRadius: 8, boxShadow: '0 2px 8px rgba(0,0,0,0.2)' }} />
+        <header className="bg-[#0B3D1E] text-white px-4 py-3 flex justify-between items-center z-[1000]">
         <div className="text-xl font-bold">
           LOLO <span className="text-[#84CC16] text-sm font-normal ml-2">Movimiento con propósito</span>
         </div>
@@ -267,6 +325,7 @@ export default function App() {
           🔔 Notificaciones
         </button>
       </header>
+      </div>
       <div id="notifbox" className="hidden fixed inset-0 z-[2000] bg-white overflow-auto"><NotificationsScreen/></div><div ref={mapEl} className="flex-1" />
       <div className="bg-white p-4 shadow-2xl rounded-t-2xl space-y-2 z-[1000] max-h-[55vh] overflow-y-auto">
         <div className="flex items-center gap-2 text-sm">

@@ -315,8 +315,10 @@ export default function App() {
             <div className="relative">
         <div ref={geocoderEl} style={{ position: 'absolute', top: 60, left: 8, right: 8, zIndex: 1000, background: 'white', borderRadius: 8, boxShadow: '0 2px 8px rgba(0,0,0,0.2)' }} />
         <header className="bg-[#0B3D1E] text-white px-4 py-3 flex justify-between items-center z-[1000]">
-        <div className="text-xl font-bold">
-          LOLO <span className="text-[#84CC16] text-sm font-normal ml-2">Movimiento con propósito</span>
+        <div className="flex items-center gap-3">
+          <div className="bg-white rounded-lg px-2 py-1">
+            <img src="/lolo-banner.png" alt="LOLO" className="h-8 w-auto" />
+          </div>
         </div>
         <button
           onClick={() => document.getElementById('notifbox')?.classList.toggle('hidden')}

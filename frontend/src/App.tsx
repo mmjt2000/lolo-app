@@ -188,17 +188,31 @@ export default function App() {
     if (routeLine.current) { m.removeLayer(routeLine.current); routeLine.current = null; }
     if (!origin || !dest) return;
 
-    fetch(`https://router.project-osrm.org/route/v1/driving/${origin.lng},${origin.lat};${dest.lng},${dest.lat}?overview=full&geometries=geojson`)
+    // Appel backend /api/rides/route (a ajouter) ou fallback OSRM direct
+    fetch(`${API}/api/rides/route`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ origin, destination: dest })
+    })
       .then(r => r.json())
       .then(data => {
-        if (!data.routes || !data.routes[0]) return;
-        const coords = data.routes[0].geometry.coordinates as [number, number][];
-        const latlngs = coords.map(([lng, lat]) => [lat, lng] as [number, number]);
+        if (!data.coords) return;
+        const latlngs = data.coords.map(([lng, lat]: [number, number]) => [lat, lng]);
         if (map.current) {
           routeLine.current = L.polyline(latlngs, { color: '#0B3D1E', weight: 5, opacity: 0.9 }).addTo(map.current);
         }
       })
-      .catch(() => {});
+      .catch(() => {
+        // Fallback OSRM direct
+        fetch(`https://router.project-osrm.org/route/v1/driving/${origin.lng},${origin.lat};${dest.lng},${dest.lat}?overview=full&geometries=geojson`)
+          .then(r => r.json())
+          .then(d => {
+            if (!d.routes || !d.routes[0]) return;
+            const latlngs = d.routes[0].geometry.coordinates.map(([lng, lat]: [number, number]) => [lat, lng]);
+            if (map.current) routeLine.current = L.polyline(latlngs, { color: '#0B3D1E', weight: 5, opacity: 0.9 }).addTo(map.current);
+          })
+          .catch(() => {});
+      });
   }, [origin, dest]);
 
   // Tracer le trajet entre A et B

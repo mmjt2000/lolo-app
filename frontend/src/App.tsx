@@ -364,10 +364,10 @@ export default function App() {
                 {femaleOnly ? '✅ Activé' : 'Activer'}
               </button>
             </div>
-            <div className="mt-3 p-3 bg-orange-50 border-2 border-orange-400 rounded-xl">
-              <div className="text-sm font-bold text-orange-700">🤝 LOLO Compartido</div>
+            <div className="mt-3 p-3 bg-[#F0FFF0] border-2 border-[#84CC16] rounded-xl">
+              <div className="text-sm font-bold text-[#0B3D1E]">🤝 LOLO Compartido</div>
               <div className="text-xs text-gray-600 mb-2">Comparte el viaje con otro pasajero y paga solo el 50%</div>
-              <button onClick={() => pedirLolo('express', true)} className="w-full bg-orange-500 text-white font-bold px-3 py-2 rounded-xl">🤝 Compartir viaje (-50%)</button>
+              <button onClick={() => pedirLolo('express', true)} className="w-full bg-[#65A30D] text-white font-bold px-3 py-2 rounded-xl">🤝 Compartir viaje (-50%)</button>
             </div>
           </div>
         )}

@@ -48,6 +48,8 @@ export default function App() {
   const originMarker = useRef<L.Marker | null>(null);
   const destMarker = useRef<L.Marker | null>(null);
   const driverMarker = useRef<L.Marker | null>(null);
+  const routeLine = useRef<L.Polyline | null>(null);
+  const routeLine = useRef<L.Polyline | null>(null);
   const wsPassenger = useRef<WebSocket | null>(null);
   const [origin, setOrigin] = useState<LatLng | null>(null);
   const [dest, setDest] = useState<LatLng | null>(null);
@@ -136,6 +138,8 @@ export default function App() {
       if (originMarker.current) { m.removeLayer(originMarker.current); originMarker.current = null; }
       if (destMarker.current) { m.removeLayer(destMarker.current); destMarker.current = null; }
       if (driverMarker.current) { m.removeLayer(driverMarker.current); driverMarker.current = null; }
+    if (routeLine.current) { m.removeLayer(routeLine.current); routeLine.current = null; }
+    if (routeLine.current) { m.removeLayer(routeLine.current); routeLine.current = null; }
     }
   };
 
@@ -175,6 +179,48 @@ export default function App() {
     setErr(''); setQuote(null);
     fetch(`${API}/api/rides/quote`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ origin, destination: dest }) })
       .then((r) => r.json()).then(setQuote).catch(() => setErr('Backend no responde'));
+  }, [origin, dest]);
+
+  // Tracer le trajet entre A et B
+  useEffect(() => {
+    const m = map.current;
+    if (!m) return;
+    if (routeLine.current) { m.removeLayer(routeLine.current); routeLine.current = null; }
+    if (!origin || !dest) return;
+
+    fetch(`https://router.project-osrm.org/route/v1/driving/${origin.lng},${origin.lat};${dest.lng},${dest.lat}?overview=full&geometries=geojson`)
+      .then(r => r.json())
+      .then(data => {
+        if (!data.routes || !data.routes[0]) return;
+        const coords = data.routes[0].geometry.coordinates as [number, number][];
+        const latlngs = coords.map(([lng, lat]) => [lat, lng] as [number, number]);
+        if (map.current) {
+          routeLine.current = L.polyline(latlngs, { color: '#0B3D1E', weight: 5, opacity: 0.9 }).addTo(map.current);
+        }
+      })
+      .catch(() => {});
+  }, [origin, dest]);
+
+  // Tracer le trajet entre A et B
+  useEffect(() => {
+    const m = map.current;
+    if (!m) return;
+    // Retirer l'ancien tracé
+    if (routeLine.current) { m.removeLayer(routeLine.current); routeLine.current = null; }
+    if (!origin || !dest) return;
+
+    // Appel OSRM pour le trajet
+    fetch(`https://router.project-osrm.org/route/v1/driving/${origin.lng},${origin.lat};${dest.lng},${dest.lat}?overview=full&geometries=geojson`)
+      .then(r => r.json())
+      .then(data => {
+        if (!data.routes || !data.routes[0]) return;
+        const coords = data.routes[0].geometry.coordinates as [number, number][];
+        const latlngs = coords.map(([lng, lat]) => [lat, lng] as [number, number]);
+        if (map.current) {
+          routeLine.current = L.polyline(latlngs, { color: '#0B3D1E', weight: 5, opacity: 0.9 }).addTo(map.current);
+        }
+      })
+      .catch(() => {});
   }, [origin, dest]);
 
   useEffect(() => {

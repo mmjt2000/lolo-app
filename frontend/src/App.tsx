@@ -350,17 +350,17 @@ export default function App() {
                 <div className="text-xs text-gray-500">~{Math.round(quote.duration_min)} min</div>
                 <button onClick={() => pedirLolo('express')} className="w-full bg-[#84CC16] text-[#0B3D1E] font-bold px-3 py-2 rounded-xl mt-2">Pedir Express</button>
               </div>
-              <div className="border-2 border-blue-300 rounded-xl p-3">
-                <div className="text-lg font-bold text-blue-600">💰 Económico</div>
-                <div className="text-2xl font-extrabold text-blue-600">${quote.economico_fare.toFixed(2)} MXN</div>
+              <div className="border-2 border-[#0D9488] rounded-xl p-3">
+                <div className="text-lg font-bold text-[#0D9488]">💰 Económico</div>
+                <div className="text-2xl font-extrabold text-[#0D9488]">${quote.economico_fare.toFixed(2)} MXN</div>
                 <div className="text-xs text-gray-500">~{Math.round(quote.duration_min + 3)} min</div>
-                <button onClick={() => pedirLolo('economico')} className="w-full bg-blue-500 text-white font-bold px-3 py-2 rounded-xl mt-2">Pedir Económico</button>
+                <button onClick={() => pedirLolo('economico')} className="w-full bg-[#0D9488] text-white font-bold px-3 py-2 rounded-xl mt-2">Pedir Económico</button>
               </div>
             </div>
-            <div className="mt-2 p-2 bg-pink-50 border-2 border-pink-300 rounded-xl flex items-center justify-between">
-              <div className="text-sm font-bold text-pink-700">👩 Conductor mujer</div>
+            <div className="mt-2 p-2 bg-[#F0FFF0] border-2 border-[#84CC16] rounded-xl flex items-center justify-between">
+              <div className="text-sm font-bold text-[#0B3D1E]">👩 Conductor mujer</div>
               <button onClick={() => setFemaleOnly(!femaleOnly)}
-                className={`px-3 py-1 rounded-lg text-sm font-bold ${femaleOnly ? 'bg-pink-600 text-white' : 'bg-gray-200 text-gray-700'}`}>
+                className={`px-3 py-1 rounded-lg text-sm font-bold ${femaleOnly ? 'bg-[#65A30D] text-white' : 'bg-gray-200 text-gray-700'}`}>
                 {femaleOnly ? '✅ Activé' : 'Activer'}
               </button>
             </div>
@@ -431,8 +431,8 @@ Suivi en direct: http://localhost:5173/?ride=${rideId}`)}`}
               </div>
             )}
             <div className="text-xs text-gray-500">Viaje: {rideId}</div>
-            <button onClick={triggerSOS} className="w-full bg-red-600 hover:bg-red-700 text-white font-bold px-3 py-2 rounded-lg text-sm mt-2">🆘 SOS - Emergencia</button>
-            <a href={`http://localhost:5173/track/${rideId}`} target="_blank" rel="noopener noreferrer" className="block w-full bg-blue-600 text-white font-bold text-center px-3 py-2 rounded-lg text-sm">🔗 Compartir seguimiento en vivo</a>
+            <button onClick={triggerSOS} className="w-full bg-[#DC2626] hover:bg-[#B91C1C] text-white font-bold px-3 py-2 rounded-lg text-sm mt-2">🆘 SOS - Emergencia</button>
+            <a href={`http://localhost:5173/track/${rideId}`} target="_blank" rel="noopener noreferrer" className="block w-full bg-[#0D9488] text-white font-bold text-center px-3 py-2 rounded-lg text-sm">🔗 Compartir seguimiento en vivo</a>
           </div>
         )}
 
@@ -440,8 +440,8 @@ Suivi en direct: http://localhost:5173/?ride=${rideId}`)}`}
           <div className="pt-2 space-y-2">
             <div className="text-sm font-bold text-[#0B3D1E]">💳 Elige método de pago</div>
             <div className="grid grid-cols-2 gap-2">
-              <button onClick={() => setShowCardForm(true)} className="bg-blue-600 text-white font-bold px-3 py-2 rounded-xl text-sm">💳 Tarjeta</button>
-              <button onClick={() => pagar('oxxo')} className="bg-red-600 text-white font-bold px-3 py-2 rounded-xl text-sm">🏪 OXXO</button>
+              <button onClick={() => setShowCardForm(true)} className="bg-[#0D9488] text-white font-bold px-3 py-2 rounded-xl text-sm">💳 Tarjeta</button>
+              <button onClick={() => pagar('oxxo')} className="bg-[#DC2626] text-white font-bold px-3 py-2 rounded-xl text-sm">🏪 OXXO</button>
               <button onClick={() => pagar('spei')} className="bg-purple-600 text-white font-bold px-3 py-2 rounded-xl text-sm">🏦 SPEI</button>
               <button onClick={() => pagar('efectivo')} className="bg-green-700 text-white font-bold px-3 py-2 rounded-xl text-sm">💵 Efectivo</button>
             </div>
@@ -457,7 +457,7 @@ Suivi en direct: http://localhost:5173/?ride=${rideId}`)}`}
               <input type="text" placeholder="CVC" value={cardCvc} onChange={(e) => setCardCvc(e.target.value)} className="w-full p-2 border rounded" />
             </div>
             <div className="flex gap-2">
-              <button onClick={() => pagar('card')} className="flex-1 bg-blue-600 text-white font-bold px-3 py-2 rounded-xl">Pagar con tarjeta</button>
+              <button onClick={() => pagar('card')} className="flex-1 bg-[#0D9488] text-white font-bold px-3 py-2 rounded-xl">Pagar con tarjeta</button>
               <button onClick={() => setShowCardForm(false)} className="bg-gray-300 text-gray-700 font-bold px-3 py-2 rounded-xl">Cancelar</button>
             </div>
           </div>
@@ -475,7 +475,7 @@ Suivi en direct: http://localhost:5173/?ride=${rideId}`)}`}
           <div className="pt-2 bg-red-50 border border-red-300 rounded-xl p-3 space-y-1">
             <div className="text-sm font-bold text-red-700">❌ Error de pago</div>
             <div className="text-xs text-gray-600">{payResult.error}</div>
-            <button onClick={() => setPayStatus('idle')} className="text-xs text-blue-600 underline">Reintentar</button>
+            <button onClick={() => setPayStatus('idle')} className="text-xs text-[#0D9488] underline">Reintentar</button>
           </div>
         )}
 

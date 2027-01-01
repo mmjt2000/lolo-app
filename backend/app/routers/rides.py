@@ -308,3 +308,17 @@ def track_ride(ride_id: str, db: Session = Depends(get_db)):
         "driver_location": driver_loc
     }
 
+@router.post("/route")
+def get_route(body: QuoteIn, db: Session = Depends(get_db)):
+    """Retourne les coordonnees du trajet entre origin et destination (via OSRM)."""
+    url = f"https://router.project-osrm.org/route/v1/driving/{body.origin['lng']},{body.origin['lat']};{body.destination['lng']},{body.destination['lat']}?overview=full&geometries=geojson"
+    try:
+        r = requests.get(url, timeout=10)
+        data = r.json()
+        if "routes" in data and data["routes"]:
+            coords = data["routes"][0]["geometry"]["coordinates"]
+            return {"coords": coords}
+    except Exception as e:
+        print("Route error:", e)
+    return {"coords": []}
+

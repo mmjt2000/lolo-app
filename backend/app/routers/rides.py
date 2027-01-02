@@ -25,7 +25,9 @@ class RideIn(BaseModel):
     destination: dict
     trip_type: str = "express"
     is_shared: bool = False
-    driver_gender_required: Optional[str] = None  # 'F' ou 'M' ou None
+    driver_gender_required: Optional[str] = None
+    origin_address: Optional[str] = None
+    destination_address: Optional[str] = None  # 'F' ou 'M' ou None
 
 class PayIn(BaseModel):
     ride_id: str
@@ -88,11 +90,11 @@ async def create_ride(body: RideIn, db: Session = Depends(get_db)):
     import random
     ride_pin = f"{random.randint(1000, 9999)}"
     sql = """
-        INSERT INTO rides (id, passenger_id, origin, destination, estimated_fare, trip_type, status, is_shared, ride_pin, driver_gender_required)
-        VALUES (gen_random_uuid(), :pid, ST_SetSRID(ST_MakePoint(:olng, :olat), 4326)::geography, ST_SetSRID(ST_MakePoint(:dlng, :dlat), 4326)::geography, :fare, :ttype, 'solicitado', :shared, :pin, :gender_req)
+        INSERT INTO rides (id, passenger_id, origin, destination, estimated_fare, trip_type, status, is_shared, ride_pin, driver_gender_required, origin_address, destination_address)
+        VALUES (gen_random_uuid(), :pid, ST_SetSRID(ST_MakePoint(:olng, :olat), 4326)::geography, ST_SetSRID(ST_MakePoint(:dlng, :dlat), 4326)::geography, :fare, :ttype, 'solicitado', :shared, :pin, :gender_req, :oaddr, :daddr)
         RETURNING id
     """
-    result = db.execute(text(sql), {"pid": body.passenger_id, "olat": body.origin["lat"], "olng": body.origin["lng"], "dlat": body.destination["lat"], "dlng": body.destination["lng"], "fare": final_fare, "ttype": body.trip_type, "shared": bool(body.is_shared), "pin": ride_pin, "gender_req": body.driver_gender_required})
+    result = db.execute(text(sql), {"pid": body.passenger_id, "olat": body.origin["lat"], "olng": body.origin["lng"], "dlat": body.destination["lat"], "dlng": body.destination["lng"], "fare": final_fare, "ttype": body.trip_type, "shared": bool(body.is_shared), "pin": ride_pin, "gender_req": body.driver_gender_required, "oaddr": body.origin_address, "daddr": body.destination_address})
     db.commit()
     ride_id = result.fetchone()[0]
     await manager.notify_new_ride({"type":"new_ride","ride_id":str(ride_id),"origin":body.origin,"destination":body.destination,"fare":round(final_fare,2),"trip_type":body.trip_type})
@@ -140,7 +142,8 @@ def get_pending_rides(driver_id: str = None, db: Session = Depends(get_db)):
         sql = """
             SELECT id, ST_X(origin::geometry) as o_lng, ST_Y(origin::geometry) as o_lat,
                    ST_X(destination::geometry) as d_lng, ST_Y(destination::geometry) as d_lat,
-                   estimated_fare, trip_type, driver_gender_required
+                   estimated_fare, trip_type, driver_gender_required,
+                   origin_address, destination_address
             FROM rides WHERE status = 'solicitado'
               AND (driver_gender_required IS NULL OR driver_gender_required = :g)
             ORDER BY created_at DESC LIMIT 1
@@ -150,11 +153,12 @@ def get_pending_rides(driver_id: str = None, db: Session = Depends(get_db)):
         sql = """
             SELECT id, ST_X(origin::geometry) as o_lng, ST_Y(origin::geometry) as o_lat,
                    ST_X(destination::geometry) as d_lng, ST_Y(destination::geometry) as d_lat,
-                   estimated_fare, trip_type, driver_gender_required
+                   estimated_fare, trip_type, driver_gender_required,
+                   origin_address, destination_address
             FROM rides WHERE status = 'solicitado' ORDER BY created_at DESC LIMIT 1
         """
         rides = db.execute(text(sql)).fetchall()
-    return [{"ride_id": str(r.id), "origin": {"lat": r.o_lat, "lng": r.o_lng}, "destination": {"lat": r.d_lat, "lng": r.d_lng}, "fare": float(r.estimated_fare), "trip_type": r.trip_type} for r in rides]
+    return [{"ride_id": str(r.id), "origin": {"lat": r.o_lat, "lng": r.o_lng}, "destination": {"lat": r.d_lat, "lng": r.d_lng}, "fare": float(r.estimated_fare), "trip_type": r.trip_type, "origin_address": r.origin_address, "destination_address": r.destination_address} for r in rides]
 
 @router.get("/{ride_id}/state")
 def get_ride_state(ride_id: str, db: Session = Depends(get_db)):

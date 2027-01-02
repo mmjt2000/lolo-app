@@ -457,7 +457,17 @@ export default function Chauffeur() {
         {pending && status === 'idle' && (
           <div className="space-y-2 border-2 border-[#84CC16] rounded-xl p-3 bg-[#f0fff0]">
             <div className="text-sm text-[#0B3D1E] font-bold">🔔 Nueva solicitud de viaje</div>
-            <div className="text-xs text-gray-600">Tarifa: ${pending.fare} MXN · {pending.trip_type}</div>
+            {pending.origin_address && (
+              <div className="text-xs text-gray-700">
+                <span className="font-bold text-[#84CC16]">📍 Recogida:</span> {pending.origin_address}
+              </div>
+            )}
+            {pending.destination_address && (
+              <div className="text-xs text-gray-700">
+                <span className="font-bold text-red-600">🏁 Destino:</span> {pending.destination_address}
+              </div>
+            )}
+            <div className="text-xs text-gray-600">💰 Tarifa: ${pending.fare} MXN · {pending.trip_type}</div>
             <button onClick={aceptar} className="w-full bg-[#84CC16] hover:bg-[#6fa812] text-[#0B3D1E] font-bold px-4 py-3 rounded-xl transition">✅ Aceptar viaje</button>
             <button onClick={() => setPending(null)} className="w-full bg-gray-200 text-gray-600 font-bold px-4 py-2 rounded-xl">Rechazar</button>
           </div>

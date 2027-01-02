@@ -271,7 +271,7 @@ export default function App() {
     if (!origin || !dest) return;
     setErr('');
     try {
-      const r = await fetch(`${API}/api/rides/`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ passenger_id: PASSENGER_ID, origin, destination: dest, trip_type: tripType, is_shared: isShared, driver_gender_required: femaleOnly ? "F" : null }) });
+      const r = await fetch(`${API}/api/rides/`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ passenger_id: PASSENGER_ID, origin, destination: dest, trip_type: tripType, is_shared: isShared, driver_gender_required: femaleOnly ? "F" : null, origin_address: originAddress, destination_address: destAddress }) });
       const d = await r.json();
       if (!d.ride_id) throw new Error('no ride_id');
       setRideId(d.ride_id);

@@ -148,7 +148,7 @@ export default function App() {
   const resetAll = () => {
     resetMap();
     if (wsPassenger.current) { wsPassenger.current.close(); wsPassenger.current = null; }
-    setOrigin(null); setDest(null); setOriginAddress(''); setDestAddress(''); setQuote(null); setRideId(null); setRideStatus(''); setDriver(null);
+    setOrigin(null); setDest(null); setDestAddress(''); setOriginAddress(''); setDestAddress(''); setQuote(null); setRideId(null); setRideStatus(''); setDriver(null);
     setPayStatus('idle'); setPayResult(null); setShowCardForm(false);
     setShowRating(false); setRatingSent(false); setErr('');
   };

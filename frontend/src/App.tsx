@@ -51,6 +51,8 @@ export default function App() {
   const routeLine = useRef<L.Polyline | null>(null);
   const wsPassenger = useRef<WebSocket | null>(null);
   const [origin, setOrigin] = useState<LatLng | null>(null);
+  const [originAddress, setOriginAddress] = useState<string>('');
+  const [destAddress, setDestAddress] = useState<string>('');
   const [dest, setDest] = useState<LatLng | null>(null);
   const [quote, setQuote] = useState<Quote | null>(null);
   const [rideId, setRideId] = useState<string | null>(null);
@@ -123,6 +125,7 @@ export default function App() {
     autocomplete.on('select', (feature: any) => {
       if (feature && feature.properties) {
         setDest({ lat: feature.properties.lat, lng: feature.properties.lon });
+        setDestAddress(feature.properties.formatted || feature.properties.address_line1 || 'Destino');
       }
     });
     return () => {
@@ -145,17 +148,29 @@ export default function App() {
   const resetAll = () => {
     resetMap();
     if (wsPassenger.current) { wsPassenger.current.close(); wsPassenger.current = null; }
-    setOrigin(null); setDest(null); setQuote(null); setRideId(null); setRideStatus(''); setDriver(null);
+    setOrigin(null); setDest(null); setOriginAddress(''); setDestAddress(''); setQuote(null); setRideId(null); setRideStatus(''); setDriver(null);
     setPayStatus('idle'); setPayResult(null); setShowCardForm(false);
     setShowRating(false); setRatingSent(false); setErr('');
   };
 
   useEffect(() => {
     const m = map.current; if (!m) return;
-    const onClick = (e: L.LeafletMouseEvent) => {
+    const onClick = async (e: L.LeafletMouseEvent) => {
       const p = { lat: e.latlng.lat, lng: e.latlng.lng };
-      if (!origin || (origin && dest)) { resetAll(); setOrigin(p); }
-      else setDest(p);
+      if (!origin || (origin && dest)) {
+        resetAll(); setOrigin(p);
+        // Reverse geocoding Geoapify pour l'adresse d'origine
+        try {
+          const r = await fetch(`https://api.geoapify.com/v1/geocode/reverse?lat=${p.lat}&lon=${p.lng}&apiKey=509a4c008cd0461da8fb536afa7dd873`);
+          const d = await r.json();
+          const addr = d.features?.[0]?.properties?.formatted || `${p.lat.toFixed(4)}, ${p.lng.toFixed(4)}`;
+          setOriginAddress(addr);
+        } catch {
+          setOriginAddress(`${p.lat.toFixed(4)}, ${p.lng.toFixed(4)}`);
+        }
+      } else {
+        setDest(p);
+      }
     };
     m.on('click', onClick);
     return () => { m.off('click', onClick); };
@@ -389,13 +404,13 @@ export default function App() {
       </div>
       <div id="notifbox" className="hidden fixed inset-0 z-[2000] bg-white overflow-auto"><NotificationsScreen/></div><div ref={mapEl} className="flex-1" />
       <div className="bg-white p-4 shadow-2xl rounded-t-2xl space-y-2 z-[1000] max-h-[55vh] overflow-y-auto">
-        <div className="flex items-center gap-2 text-sm">
-          <span className="w-3 h-3 rounded-full bg-[#84CC16] border-2 border-[#0B3D1E]" />
-          <span className="flex-1">{origin ? 'Origen seleccionado' : 'Toca el mapa para el origen'}</span>
+        <div className="flex items-start gap-2 text-sm">
+          <span className="w-3 h-3 rounded-full bg-[#84CC16] border-2 border-[#0B3D1E] mt-1 flex-shrink-0" />
+          <span className="flex-1">{origin ? (originAddress || 'Origen seleccionado') : 'Toca el mapa para el origen'}</span>
         </div>
-        <div className="flex items-center gap-2 text-sm">
-          <span className="w-3 h-3 rounded-full bg-red-500 border-2 border-[#0B3D1E]" />
-          <span className="flex-1">{dest ? 'Destino seleccionado' : 'Toca el mapa para el destino'}</span>
+        <div className="flex items-start gap-2 text-sm">
+          <span className="w-3 h-3 rounded-full bg-red-500 border-2 border-[#0B3D1E] mt-1 flex-shrink-0" />
+          <span className="flex-1">{dest ? (destAddress || 'Destino seleccionado') : 'Toca el mapa para el destino'}</span>
         </div>
         {err && <div className="text-sm text-red-600">{err}</div>}
 

@@ -49,7 +49,6 @@ export default function App() {
   const destMarker = useRef<L.Marker | null>(null);
   const driverMarker = useRef<L.Marker | null>(null);
   const routeLine = useRef<L.Polyline | null>(null);
-  const routeLine = useRef<L.Polyline | null>(null);
   const wsPassenger = useRef<WebSocket | null>(null);
   const [origin, setOrigin] = useState<LatLng | null>(null);
   const [dest, setDest] = useState<LatLng | null>(null);
